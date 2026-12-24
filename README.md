@@ -145,7 +145,7 @@ To redraw the plots: `pip install matplotlib`, then run the scripts from inside 
 
 ## AI usage
 
-I did the hardware assembly, circuit wiring, tests and measurements. The Arduino code, CAD code, plots, presentation and documentation were prepared with the support of Claude (Anthropic), and the code and parts were developed by trying them on the real setup.
+Hardware assembly, wiring, testing, and measurements were performed by the author. Claude (Anthropic) was used as an assistant for drafting the Arduino and CAD code, plots, presentation slides, and documentation. The firmware and printed parts were tested and refined on the physical setup.
 
 ## License
 
