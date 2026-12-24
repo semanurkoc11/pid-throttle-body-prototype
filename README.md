@@ -24,19 +24,16 @@ Step test on the real hardware, 20° → 60° → 20°, Kp 9.1, Ki 0, Kd 0.30:
 
 | Goal | Simulink model | Real hardware |
 |---|---|---|
-| G1: settles in < 0.5 s | Pass | **Not measured** as settling time (reaches 90 % of the step in 0.31 s) |
+| G1: settles in < 0.5 s | Pass | **Met** for a ±2° band: 0.32–0.33 s. For ±1.5°: 0.46 s opening, 0.92 s closing |
 | G2: overshoot < 5 % | Pass | **Borderline**: 1.9° on a 40° step (about 4.8 %) |
 | G3: steady-state error < 1° | Pass | **Not met**: 1.1° at 60° |
 | G4: no oscillation at rest | Pass | **Not met**: slow oscillation between 18.4° and 21.9° at 20° |
 
-The target is rate-limited to 180 °/s in software, so the "step" is a 0.22 s ramp.
+The target is rate-limited to 180 °/s in software, so the "step" is a 0.22 s ramp. Settling time is counted from the step command.
+The hardware results in this table come from **one step test**, so they do not show how repeatable the system is.
 
-> **Plate orientation.** The code, data and CAD use 0° = closed and 90° = open. On my assembled rig the plate is mounted 90° off on the shaft:
-> at 0° it is horizontal and the air path is open, at 90° it is vertical and closed. The live demo in the presentation is drawn like the real rig.
-> The measured angles and control results are not affected.
-
-**Why the hardware misses two goals.** The motor needs about PWM 60 to start moving, but the speed measurements suggest that about
-PWM 30 keeps it moving. The controller always adds 60, so near the target it pushes too hard, passes the target and comes back.
+**Why the hardware misses two goals.** The motor needs about PWM 60 to start moving, but extrapolating the speed measurements suggests
+that about PWM 30 keeps it moving. This was not measured directly: the lowest PWM tested was 60. The controller always adds 60, so near the target it pushes too hard, passes the target and comes back.
 The Simulink model used one threshold for both cases, so it did not show this.
 
 ## How it works
@@ -104,9 +101,11 @@ Two separate models were used:
 - **Simulink model**, built *before* the measurements. The speed gain K = 1.7 (°/s)/PWM was estimated from the motor label.
   Six PID settings were tried and three passed, which pointed to Kp between 8 and 10.
 - **Digital twin**, a small JavaScript model built *after* the measurements, with K = 1.3 and separate start (60) and run (30) thresholds.
-  It runs inside the presentation and reproduces the oscillation at 20°. It is not perfect: it also oscillates slightly at 60°, where the real plate stays still.
+  It runs inside the presentation and reproduces the oscillation at 20°. It is not perfect: it has no gear backlash, and it also oscillates slightly at 60°, where the real plate stays still.
 
 ![Simulink model with K = 1.3 compared with the measurement](simulink/d5_karsilastirma.png)
+
+The Simulink controller has the same core PID calculation as the Arduino code, but not its target speed limit, PWM ramp limit or start-up boost.
 
 With the measured K = 1.3, the Simulink model follows the large movements but not the small oscillation.
 
@@ -138,9 +137,12 @@ To redraw the plots: `pip install matplotlib`, then run the scripts from inside 
 
 ## Known limitations and next steps
 
-- Lower the friction compensation once the motor is moving. The digital twin predicts that 45 instead of 60 stops the oscillation. **This has not been tried on the hardware.**
+- A broken pedal wire (A0) is not detected. The pedal pot uses the full 0–1023 range, so a fault can look like a valid position.
+- With Ki > 0 the plate can stay stuck in braking before it reaches the target. Ki = 0 was used in the tests.
+- Lower the friction compensation once the motor is moving. The digital twin predicts that 45 instead of 60 stops the oscillation. **This has not been tried on the hardware**, and it may not be enough, because the twin has no gear backlash.
 - Add separate start and run thresholds to the Simulink model.
-- Measure settling time (G1), motor stall current and winding resistance.
+- Repeat the step test 3–5 times.
+- Measure motor stall current and winding resistance.
 - The top speed is unknown: the PID test reached at least 150–180 °/s but never a steady speed.
 
 ## AI usage

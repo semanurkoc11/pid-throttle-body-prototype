@@ -10,6 +10,7 @@ Init dosyasındaki değerler ölçümden önceki tahminlerdir. Başlangıç kaza
 Dosyadaki açıklamalarda geçen `varsayimlar.md` bu repoda yok.
 
 **Arduino kodundan farkları:** Modelde açı filtresi 4 örnek, yeniden sürme eşiği 1,2° ve PWM sınırı 255. Arduino kodunda (sürüm 1.4) bunlar 8 örnek, 1,5° ve 200.
+Hedef hız sınırı, PWM artış sınırı ve kalkış yardımı da modelde yok.
 Gerçek düzenekte Kp 9,1, Ki 0, Kd 0,30 kullanıldı.
 
 | Dosya | İçerik |

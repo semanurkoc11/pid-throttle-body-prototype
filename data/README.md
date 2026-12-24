@@ -24,9 +24,6 @@ Tarih: 16–17 Aralık 2026. Düzenek: Arduino Uno, L9110S (B kanalı), GA25-370
 | Güvenli A1 aralığı | 570–945 (dışı arıza) |
 | Pedal (A0) | 0–1023 tam aralık, kodda 20–1000 → 0°–90° |
 
-> **Plakanın konumu:** Bu dosyada ve verilerde "kapalı" 0°, "açık" 90° demektir; "açma" açının büyüdüğü yöndür. Gerçek düzenekte plaka mile 90° farklı takılı:
-> 0°'de yatay (hava yolu açık), 90°'de dik (hava yolu kapalı) durur. Ölçülen açılar, hızlar ve kontrol sonuçları bundan etkilenmez.
-
 ## Açık çevrim motor testleri (16 Aralık)
 
 Kod: `motor_testi.ino` sürüm 3. Motor 1 s boyunca ya da yazılım sınırına gelene kadar sabit PWM ile sürüldü.
@@ -63,10 +60,14 @@ Hedef: 0–1 s arası 20°, 1–3 s arası 60°, 3–5 s arası 20°. Hedef yaz�
 | | 20° → 60° | 60° → 20° |
 |---|---|---|
 | Hedefin %90'ına varış | 0,31 s | 0,31 s |
+| ±2° bandına oturma | 0,32 s | 0,33 s |
+| ±1,5° bandına oturma | 0,46 s | 0,92 s |
 | %10–%90 yükselme süresi | 0,21 s | 0,20 s |
 | Aşım | 1,9° | 1,8° |
 | Kalıcı hata | 1,1° (58,9°'de sabit) | ±1,5° içinde gidip gelme |
 | En büyük PWM | 186 | −192 |
+
+Oturma süreleri basamak komutundan (1,000 s ve 3,000 s) itibaren, 10 ms civarı örnekleme ile hesaplandı. Bu sonuçlar tek bir teste dayanıyor.
 
 Gözlemler:
 - Kelebek hedef rampasını yaklaşık 0,1 s geriden izliyor.

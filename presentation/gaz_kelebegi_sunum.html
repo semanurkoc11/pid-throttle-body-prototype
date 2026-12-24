@@ -322,14 +322,14 @@ select{font:600 16px "Segoe UI",sans-serif;padding:9px;border-radius:12px;border
   <p class="lead a" style="--d:.2s;margin:-14px 0 34px">Gerçek sistemin dört parçası bilgisayarda aynı sırayla kuruldu. Değerler ölçümden önceki tahminlerdi.</p>
   <div class="flow f4">
     <div class="b a" style="--d:.3s"><b>Hedef</b><span>pedalın istediği açı</span><div class="wire"><i></i></div></div>
-    <div class="b hl a" style="--d:.45s"><b>Kontrolcü</b><span>Arduino'daki PID'in aynısı</span><div class="wire"><i style="animation-delay:.3s"></i></div></div>
+    <div class="b hl a" style="--d:.45s"><b>Kontrolcü</b><span>Arduino'daki PID'in temel hesabı</span><div class="wire"><i style="animation-delay:.3s"></i></div></div>
     <div class="b or a" style="--d:.6s"><b>Tesis</b><span>motor + dişli + kelebek</span><div class="wire"><i style="animation-delay:.6s"></i></div></div>
     <div class="b a" style="--d:.75s"><b>Sensör</b><span>kelebek potu</span></div>
   </div>
   <div class="fb f4 a" style="--d:.9s"><i class="fbdot"></i><span>Ölçülen açı kontrolcüye geri döner</span></div>
   <div class="under">
     <p class="a" style="--d:1s">Testte hedef olarak basamaklar verildi, örneğin 10° → 80°.</p>
-    <p class="a" style="--d:1.1s">Hedef ile ölçülen açının farkından motor gücünü (PWM) her 5 ms'de bir hesaplar.</p>
+    <p class="a" style="--d:1.1s">Hedef ile ölçülen açının farkından motor gücünü (PWM) her 5 ms'de bir hesaplar. Arduino'daki hedef hız sınırı, PWM artış sınırı ve kalkış yardımı modelde yok.</p>
     <p class="a" style="--d:1.2s">PWM girer, kelebek açısı çıkar. İçi bir sonraki slaytta anlatıldı.</p>
     <p class="a" style="--d:1.3s">Açıyı her 5 ms'de okur. Gerçekteki gibi küçük bir gürültü ve 0,29°'lik okuma adımı eklendi.</p>
   </div>
@@ -384,7 +384,7 @@ select{font:600 16px "Segoe UI",sans-serif;padding:9px;border-radius:12px;border
       <div class="card a" style="--d:.4s;padding:24px"><div class="stat" style="font-size:56px" data-to="0.31" data-dec="2" data-suf=" s">0</div><p style="margin-top:8px">hedefe varış</p></div>
       <div class="card a" style="--d:.5s;padding:24px"><div class="stat" style="font-size:56px" data-to="1.9" data-dec="1" data-suf="°">0</div><p style="margin-top:8px">aşım</p></div>
       <div class="card a" style="--d:.6s;padding:24px"><div class="stat o" style="font-size:56px" data-to="60">0</div><p style="margin-top:8px">PWM (≈ %24 güç): motor bunun altında kalkmıyor</p></div>
-      <div class="card a" style="--d:.7s;padding:24px"><div class="stat o" style="font-size:56px" data-to="30">0</div><p style="margin-top:8px">PWM (≈ %12 güç): dönen motoru sürdürmeye yetiyor</p></div>
+      <div class="card a" style="--d:.7s;padding:24px"><div class="stat o" style="font-size:56px" data-to="30">0</div><p style="margin-top:8px">PWM (≈ %12 güç): dönen motoru sürdürmesi beklenen değer. Hız doğrusundan tahmin, ölçülmedi</p></div>
     </div>
   </div>
 </section>
@@ -409,10 +409,10 @@ select{font:600 16px "Segoe UI",sans-serif;padding:9px;border-radius:12px;border
         <div class="cmp"><div class="h"></div><div class="h">Simulink</div><div class="h">Ölçüm</div>
           <div>K (hız katsayısı)</div><div>1,7</div><div class="o">1,3</div>
           <div>Kalkış eşiği (PWM)</div><div>60</div><div>60</div>
-          <div style="border:0">Dönmeyi sürdürme</div><div style="border:0">60</div><div class="o" style="border:0">30</div></div>
+          <div style="border:0">Dönmeyi sürdürme</div><div style="border:0">60</div><div class="o" style="border:0">≈ 30 (tahmin)</div></div>
         <p style="font-size:17px;margin-top:10px">Model, ölçülen K = 1,3 ile yeniden çalıştırıldı.</p>
       </div>
-      <div class="card a" style="--d:.7s;padding:20px 24px;margin-top:20px"><h3 style="font-size:23px">Fark neden çıktı?</h3><p style="font-size:18px">Gerçek motor 60'ta kalkıyor ama 30'da dönmeye devam ediyor. Modelde tek eşik var: kalkış ve dönme sürtünmesi aynı kabul edildi.</p></div>
+      <div class="card a" style="--d:.7s;padding:20px 24px;margin-top:20px"><h3 style="font-size:23px">Fark neden çıktı?</h3><p style="font-size:18px">Gerçek motor 60'ta kalkıyor. Hız ölçümlerine göre dönmeyi yaklaşık 30'da da sürdürmesi bekleniyor. Modelde tek eşik var: kalkış ve dönme sürtünmesi aynı kabul edildi.</p></div>
     </div>
   </div>
   <div class="take a" style="--d:1.3s"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></i><span>Sistem Simulink'te kuruldu ve ölçümle karşılaştırıldı: büyük hareketler tuttu, küçük salınım tutmadı; nedeni motorun kalkış sürtünmesi.</span></div>
@@ -424,9 +424,9 @@ select{font:600 16px "Segoe UI",sans-serif;padding:9px;border-radius:12px;border
   <h2 class="a" style="--d:.1s">Fark dijital ikizle açıklandı</h2>
   <div class="grid" style="grid-template-columns:1fr 720px;gap:36px;margin-top:-10px">
     <div>
-      <div class="card a" style="--d:.25s;padding:18px 24px;margin-bottom:14px"><h3 style="font-size:23px">Dijital ikiz nedir?</h3><p style="font-size:18px">Ölçülen değerlerle (K 1,3, eşikler 60 ve 30) sunumun içine yazılan küçük bir model. Canlı demodaki turuncu kelebek budur, Simulink değildir.</p></div>
-      <div class="card a" style="--d:.4s;padding:18px 24px;margin-bottom:14px"><h3 style="font-size:23px">20°'de neden salınım var?</h3><p style="font-size:18px">Kod en az 60 veriyor. Dönen motora 30 yeterken 60 fazla geliyor, kelebek hedefi biraz geçip geri dönüyor.</p></div>
-      <div class="card a" style="--d:.55s;padding:18px 24px;margin-bottom:14px"><h3 style="color:var(--green);font-size:23px">İkiz bunu yakaladı</h3><p style="font-size:18px">Gerçek 18,4–21,9°, ikiz <span id="cmp60">–</span>. İkize göre pay 45'e inerse salınım biter; gerçekte henüz denenmedi.</p></div>
+      <div class="card a" style="--d:.25s;padding:18px 24px;margin-bottom:14px"><h3 style="font-size:23px">Dijital ikiz nedir?</h3><p style="font-size:18px">Ölçümlerden çıkarılan değerlerle (K 1,3, kalkış 60, dönme ≈ 30) sunumun içine yazılan küçük bir model. Canlı demodaki turuncu kelebek budur, Simulink değildir.</p></div>
+      <div class="card a" style="--d:.4s;padding:18px 24px;margin-bottom:14px"><h3 style="font-size:23px">20°'de neden salınım var?</h3><p style="font-size:18px">Kod en az 60 veriyor. Dönen motora yaklaşık 30'un yettiği tahmin ediliyor. 60 fazla gelince kelebek hedefi biraz geçip geri dönüyor.</p></div>
+      <div class="card a" style="--d:.55s;padding:18px 24px;margin-bottom:14px"><h3 style="color:var(--green);font-size:23px">İkiz bunu yakaladı</h3><p style="font-size:18px">Gerçek 18,4–21,9°, ikiz <span id="cmp60">–</span>. İkize göre pay 45'e inerse salınım biter. İkizde dişli boşluğu olmadığı için bu yetmeyebilir; gerçekte denenmedi.</p></div>
       <div class="card a" style="--d:.7s;padding:18px 24px"><h3 style="color:var(--orange);font-size:23px">İkiz kusursuz değil</h3><p style="font-size:18px">60°'de ikiz hafif salınıyor, gerçek kelebek sabit duruyor.</p></div>
     </div>
     <div class="chartbox a" style="--d:.3s">
@@ -434,7 +434,7 @@ select{font:600 16px "Segoe UI",sans-serif;padding:9px;border-radius:12px;border
       <canvas id="gC" height="470"></canvas>
     </div>
   </div>
-  <div class="take a" style="--d:1s"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></i><span>Model sürtünmeyi basitleştiriyordu. Gerçek motor zor kalkıp kolay döndüğü için hedef çevresinde ≈ 2° salınıyor; bu fark ölçümle görüldü ve dijital ikize eklendi.</span></div>
+  <div class="take a" style="--d:1s"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></i><span>Model sürtünmeyi basitleştiriyordu. Gerçek kelebek hedef çevresinde ≈ 2° salınıyor. En olası neden motorun zor kalkıp kolay dönmesi; bu davranış dijital ikize eklendi.</span></div>
 </section>
 
 <!-- 10 CANLI -->
@@ -474,7 +474,7 @@ select{font:600 16px "Segoe UI",sans-serif;padding:9px;border-radius:12px;border
   <div class="grid" style="grid-template-columns:900px 1fr;gap:40px">
     <div class="res a" style="--d:.2s">
       <div class="h">Ölçüt</div><div class="h">Simulink modeli</div><div class="h">Gerçek düzenek</div>
-      <div><b>G1</b> Hızlı oturma</div><div><span class="tick y pop" style="--d:.5s">✓</span>Geçti</div><div><span class="tick q pop" style="--d:.6s">?</span>Ölçülmedi</div>
+      <div><b>G1</b> Hızlı oturma</div><div><span class="tick y pop" style="--d:.5s">✓</span>Geçti</div><div><span class="tick y pop" style="--d:.6s">✓</span>0,33 s (±2°)</div>
       <div><b>G2</b> Az aşım</div><div><span class="tick y pop" style="--d:.7s">✓</span>Geçti</div><div><span class="tick m pop" style="--d:.8s">~</span>Sınırda</div>
       <div><b>G3</b> Hedefe yakınlık</div><div><span class="tick y pop" style="--d:.9s">✓</span>Geçti</div><div><span class="tick n pop" style="--d:1s">✕</span>1,1°</div>
       <div style="border:0"><b>G4</b> Titreşimsiz</div><div style="border:0"><span class="tick y pop" style="--d:1.1s">✓</span>Geçti</div><div style="border:0"><span class="tick n pop" style="--d:1.2s">✕</span>Salınım</div>
@@ -2475,14 +2475,13 @@ function make3d(cv,st,opt={}){
  const pmat=new T.PointsMaterial({color:0x9fd4ff,size:2.4,transparent:true,opacity:.8,depthWrite:false});sc.add(new T.Points(pg,pmat));
  function resize(){const w=st.clientWidth,h=st.clientHeight;if(!w)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
  new ResizeObserver(resize).observe(st);
- return {resize,render(thG,thI,dt){const OFF=opt.off||0;thG+=OFF;if(thI!=null)thI+=OFF;/* yalnız çizim: canlı demoda 0° yatay görünsün */
-  rot.rotation.x=-thG*Math.PI/180;ghost.visible=thI!=null;if(thI!=null)ghost.rotation.x=-thI*Math.PI/180;
+ return {resize,render(thG,thI,dt){rot.rotation.x=-thG*Math.PI/180;ghost.visible=thI!=null;if(thI!=null)ghost.rotation.x=-thI*Math.PI/180;
   const open=Math.max(0,Math.min(1,Math.abs(Math.sin(thG*Math.PI/180))));
   for(let i=0;i<NP;i++){const p=pd[i];p.y+=dt*(15+200*open)*p.s;if(p.y>80)p.y=-80;pos[i*3]=p.x;pos[i*3+1]=AX+p.z;pos[i*3+2]=p.y;if(open<0.05&&p.y>0)pos[i*3+1]=-999}
   pmat.opacity=.2+.7*open;pg.attributes.position.needsUpdate=true;ctl.update();R.render(sc,cam)}};
 }
 let thanks3=null;
-try{if(window.THREE){three=make3d($('c3'),$('stage3'),{off:90});thanks3=make3d($('c3t'),$('stage3t'),{auto:true})}}catch(e){console.error(e)}
+try{if(window.THREE){three=make3d($('c3'),$('stage3'));thanks3=make3d($('c3t'),$('stage3t'),{auto:true})}}catch(e){console.error(e)}
 const THX=slides.length-1;
 
 /* ---------- slayt 11 verisi ---------- */
@@ -2530,7 +2529,7 @@ function frame(now){
   uiAcc+=dt;if(uiAcc>0.1){uiAcc=0;
     $('tH').textContent=fresh?fmt(D.h)+'°':'–';$('tG').textContent=fresh?fmt(D.g)+'°':'–';$('tI').textContent=fresh?fmt(twin.S.yk)+'°':'–';$('tP').textContent=fresh?D.p:'–';
     $('f0').textContent=fresh?fmt(D.h,0)+'°':'';$('f1').textContent=fresh?'fark '+fmt(D.h-D.g)+'°':'';$('f2').textContent=fresh?'PWM '+D.p:'';
-    $('f3').textContent=fresh?(D.p===0?'fren':(D.p>0?'kapatıyor':'açıyor')):'';/* düzenekte 0° yatay = açık, 90° dik = kapalı */$('f4').textContent=fresh?fmt(D.g)+'°':'';}
+    $('f3').textContent=fresh?(D.p===0?'fren':(D.p>0?'açıyor':'kapatıyor')):'';$('f4').textContent=fresh?fmt(D.g)+'°':'';}
   requestAnimationFrame(frame)}
 updBtns();go((parseInt(location.hash.slice(1))||1)-1);requestAnimationFrame(frame);
 </script>
